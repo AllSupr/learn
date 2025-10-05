@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>موقع تعليمي تجريبي</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --card: #0f1724;
+    --accent: #34d399;
+    --muted: #9aa4b2;
+    --glass: rgba(255,255,255,0.03);
+  }
+  html,body{height:100%;margin:0;font-family:Segoe UI, Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#071026 0%, #0b1220 100%); color:#fff; display:flex; align-items:center; justify-content:center;}
+  .wrap { width:min(860px,95%); background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:14px; padding:28px; box-shadow:0 10px 40px rgba(2,6,23,0.7); position:relative; direction:rtl; }
+  h1{margin:0 0 8px;font-size:22px;}
+  p.lead{color:var(--muted); margin:0 0 18px;}
+  .center { display:flex; align-items:center; justify-content:center; gap:14px; flex-direction:column; min-height:280px; }
+  .main-btn { font-size:18px; padding:14px 22px; border-radius:12px; border:0; cursor:pointer; background:linear-gradient(90deg,var(--accent),#10b981); color:#042022; font-weight:700; box-shadow:0 6px 18px rgba(16,185,129,0.12); }
+  .options { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+  .card-opt { background:var(--card); padding:18px 20px; border-radius:12px; min-width:230px; text-align:center; cursor:pointer; border:2px solid transparent; transition: transform .16s, border-color .16s; }
+  .card-opt:hover { transform:translateY(-6px); border-color:rgba(52,211,153,0.14); }
+  .card-opt h3{margin:0 0 6px;font-size:16px;}
+  .card-opt p{margin:0;color:var(--muted);font-size:13px;}
+  .hidden { display:none; }
+  .inner-page { text-align:center; padding:20px; }
+  .question { font-size:20px; margin:12px 0; color:#e6eef6; }
+  .btn-row { display:flex; gap:10px; justify-content:center; margin-top:16px; }
+  .btn { padding:10px 14px;border-radius:10px;border:0; cursor:pointer; font-weight:700; }
+  .btn-yes { background:#10b981; color:#022; }
+  .btn-no { background:#ef4444; color:#fff; }
+  .result { margin-top:18px; font-size:20px; min-height:48px; color:#fff; }
+  /* Typewriter */
+  .typewriter { font-family:monospace; display:inline-block; white-space:pre-wrap; overflow-wrap:anywhere; }
+  /* small footer */
+  .foot { margin-top:18px; color:var(--muted); font-size:13px; text-align:center; }
+  /* Responsive */
+  @media (max-width:520px){ .card-opt{min-width:44%;} h1{font-size:18px} .main-btn{font-size:16px;padding:12px 16px} }
+</style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <div>
+      <h1>مرحبًا بك في الموقع التجريبي</h1>
+      <p class="lead">صفحة بسيطة للتجربة: يوجد زر في الوسط يظهر خيارين للتعلّم. (عرض توضيحي فقط)</p>
+    </div>
+
+    <div class="center">
+      <button class="main-btn" id="enterBtn">ادخل للموقع</button>
+
+      <!-- options area -->
+      <div class="options hidden" id="optionsArea">
+        <div class="card-opt" id="optFrench" role="button" tabindex="0" aria-pressed="false">
+          <h3>هل تريد تعلم الفرنسية؟ 🇫🇷</h3>
+          <p>انقر هنا لعرض مزيد من التفاصيل حول تعلم الفرنسية.</p>
+        </div>
+
+        <div class="card-opt" id="optEnglish" role="button" tabindex="0" aria-pressed="false">
+          <h3>هل تريد تعلم الإنجليزية؟ 🇬🇧</h3>
+          <p>انقر هنا لعرض مزيد من التفاصيل حول تعلم الإنجليزية.</p>
+        </div>
+      </div>
+
+      <!-- French inner page (Arabic language) -->
+      <div class="inner-page hidden" id="frenchPage" style="direction:rtl;">
+        <div class="question">تعلّم الفرنسية في 5 ثواني — هل تريد التعلم؟</div>
+        <div class="btn-row">
+          <button class="btn btn-yes" id="frYes">نعم</button>
+          <button class="btn btn-no" id="frNo">لا</button>
+        </div>
+        <div class="result" id="frResult"></div>
+      </div>
+
+      <!-- English inner page -->
+      <div class="inner-page hidden" id="englishPage" style="direction:ltr;">
+        <div class="question">Learn English in 5 seconds — do you want to learn?</div>
+        <div class="btn-row">
+          <button class="btn btn-yes" id="enYes">Yes</button>
+          <button class="btn btn-no" id="enNo">No</button>
+        </div>
+        <div class="result" id="enResult"></div>
+      </div>
+    </div>
+
+    <div class="foot">هذا موقع تعليمي تجريبي — لا يجمع بيانات. استخدمه بمسؤولية.</div>
+  </div>
+
+<script>
+(function(){
+  // helper to show/hide
+  const $ = sel => document.querySelector(sel);
+  const enterBtn = $('#enterBtn');
+  const optionsArea = $('#optionsArea');
+  const optFrench = $('#optFrench');
+  const optEnglish = $('#optEnglish');
+  const frenchPage = $('#frenchPage');
+  const englishPage = $('#englishPage');
+  const frYes = $('#frYes'), frNo = $('#frNo'), frResult = $('#frResult');
+  const enYes = $('#enYes'), enNo = $('#enNo'), enResult = $('#enResult');
+
+  function hideAllInner(){
+    optionsArea.classList.add('hidden');
+    frenchPage.classList.add('hidden');
+    englishPage.classList.add('hidden');
+  }
+
+  enterBtn.addEventListener('click', ()=>{
+    optionsArea.classList.remove('hidden');
+    frenchPage.classList.add('hidden');
+    englishPage.classList.add('hidden');
+    // scroll into view a bit
+    optionsArea.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  // keyboard accessibility
+  [optFrench, optEnglish].forEach(el=>{
+    el.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') el.click(); });
+  });
+
+  optFrench.addEventListener('click', ()=>{
+    optionsArea.classList.add('hidden');
+    frenchPage.classList.remove('hidden');
+    frResult.textContent = '';
+  });
+
+  optEnglish.addEventListener('click', ()=>{
+    optionsArea.classList.add('hidden');
+    englishPage.classList.remove('hidden');
+    enResult.textContent = '';
+  });
+
+  // French (Arabic) branch
+  frNo.addEventListener('click', ()=>{
+    // try to close tab, if not allowed, tell user to close manually
+    try {
+      window.close();
+      // if window didn't close within 300ms, show instruction
+      setTimeout(()=> {
+        if (!document.hidden) {
+          frResult.innerHTML = 'تم اختيار "لا". إذا لم يُغلق المتصفح تلقائيًا، الرجاء إغلاق التبويب يدويًا.';
+        }
+      }, 300);
+    } catch(e){
+      frResult.innerHTML = 'تم اختيار "لا". الرجاء إغلاق التبويب يدويًا.';
+    }
+  });
+
+  frYes.addEventListener('click', ()=>{
+    // show animated typewriter Arabic message
+    const message = 'اذهب للمدرسة وتعلَّم 😂🤣';
+    typewriter(frResult, message);
+  });
+
+  // English branch
+  enNo.addEventListener('click', ()=>{
+    try {
+      window.close();
+      setTimeout(()=> {
+        if (!document.hidden) {
+          enResult.innerHTML = 'You chose "No". If the tab did not close automatically, please close it manually.';
+        }
+      }, 300);
+    } catch(e){
+      enResult.innerHTML = 'You chose "No". Please close the tab manually.';
+    }
+  });
+
+  enYes.addEventListener('click', ()=>{
+    const message = 'Go to school and learn 😂🤣';
+    typewriter(enResult, message);
+  });
+
+  // typewriter effect function
+  function typewriter(container, text, speed = 80) {
+    container.innerHTML = '';
+    const span = document.createElement('span');
+    span.className = 'typewriter';
+    container.appendChild(span);
+    let i = 0;
+    const t = setInterval(()=> {
+      span.textContent += text.charAt(i);
+      i++;
+      if (i >= text.length) clearInterval(t);
+    }, speed);
+  }
+
+})();
+</script>
+</body>
+</html>
